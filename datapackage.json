@@ -1,0 +1,151 @@
+{
+  "name": "gb-rail-passenger-journeys",
+  "title": "Rail Passenger Journeys in Great Britain since 1872",
+  "description": "Passengers made 1.83 billion journeys on Britain's railways in the year to March 2026, the most of any year from 1928 on and above the pre-pandemic peak. Journeys fell to 630 million in 1982 and to 388 million in the first pandemic year, 2020-21. Passenger journeys on the national rail network every year since 1872, from the Office of Rail and Road. Updated annually.",
+  "keywords": [
+    "rail",
+    "railways",
+    "trains",
+    "passenger journeys",
+    "transport",
+    "Great Britain",
+    "united kingdom",
+    "ORR"
+  ],
+  "licenses": [
+    {
+      "name": "OGL-UK-3.0",
+      "path": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+      "title": "Open Government Licence v3.0"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Office of Rail and Road, Table 1220: Passenger journeys, Great Britain, January 1872 to March 2026 (Passenger rail usage statistics)",
+      "path": "https://dataportal.orr.gov.uk/statistics/usage/passenger-rail-usage/"
+    },
+    {
+      "title": "Table 1220 (ODS)",
+      "path": "https://dataportal.orr.gov.uk/media/1652/table-1220-passenger-journeys.ods"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "annual",
+    "workflow": ".github/workflows/update.yml"
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "gb-rail-passenger-journeys",
+      "path": "data/gb-rail-passenger-journeys.csv",
+      "title": "Passenger journeys on Great Britain's railways, millions a year, since 1872",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "year"
+        ],
+        "fields": [
+          {
+            "name": "period",
+            "type": "string",
+            "description": "The year as ORR gives it: a calendar year (1872 to 1983) or a financial year from April to March, written 2025-26."
+          },
+          {
+            "name": "year",
+            "type": "year",
+            "description": "Calendar year, or the year a financial year starts in (2025 for 2025-26)."
+          },
+          {
+            "name": "period_type",
+            "type": "string",
+            "description": "calendar or financial (April to March)."
+          },
+          {
+            "name": "journeys_millions",
+            "type": "number",
+            "description": "Passenger journeys on the national rail network, including open access operators; excludes Eurostar, London Underground and light rail. Millions."
+          },
+          {
+            "name": "provisional",
+            "type": "boolean",
+            "description": "true where ORR marks the figure provisional (from 2020-21)."
+          },
+          {
+            "name": "break_in_series",
+            "type": "boolean",
+            "description": "true where ORR marks a break in the series: a change of source or method starting that year (1938, 1986-87, 1999-00, 2020-21 and 2021-22)."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "journeys",
+      "title": "Britain's railways are carrying more passengers than in any year from 1928 on",
+      "description": "Passenger journeys on Great Britain's national rail network, millions a year: calendar years 1872 to 1983, financial years (April to March) from 1984-85 (ORR, table 1220). Underground, light rail and Eurostar are not included. No figures were collected during the two world wars. Figures before 1928 appear to count journeys more broadly.",
+      "resources": [
+        "gb-rail-passenger-journeys"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "calculate": "toNumber(datum.year) + (datum.period_type == 'financial' ? 0.25 : 0)",
+            "as": "yr"
+          },
+          {
+            "calculate": "datum.journeys_millions === '' || datum.journeys_millions === null ? null : toNumber(datum.journeys_millions)/1000",
+            "as": "bn"
+          }
+        ],
+        "mark": {
+          "type": "line",
+          "strokeWidth": 2,
+          "color": "#111827",
+          "invalid": null
+        },
+        "encoding": {
+          "x": {
+            "field": "yr",
+            "type": "quantitative",
+            "scale": {
+              "domain": [
+                1872,
+                2026
+              ]
+            },
+            "axis": {
+              "title": null,
+              "format": "d",
+              "tickCount": 10
+            }
+          },
+          "y": {
+            "field": "bn",
+            "type": "quantitative",
+            "axis": {
+              "title": "Passenger journeys (billions a year)"
+            }
+          },
+          "tooltip": [
+            {
+              "field": "period",
+              "title": "Year"
+            },
+            {
+              "field": "bn",
+              "type": "quantitative",
+              "format": ".2f",
+              "title": "Journeys (billions)"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
