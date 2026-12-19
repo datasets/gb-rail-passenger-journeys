@@ -99,7 +99,7 @@
             "as": "yr"
           },
           {
-            "calculate": "datum.journeys_millions === '' || datum.journeys_millions === null ? null : toNumber(datum.journeys_millions)/1000",
+            "calculate": "isValid(datum.journeys_millions) && datum.journeys_millions !== '' ? toNumber(datum.journeys_millions)/1000 : null",
             "as": "bn"
           }
         ],
@@ -107,7 +107,7 @@
           "type": "line",
           "strokeWidth": 2,
           "color": "#111827",
-          "invalid": null
+          "invalid": "break-paths-filter-domains"
         },
         "encoding": {
           "x": {
